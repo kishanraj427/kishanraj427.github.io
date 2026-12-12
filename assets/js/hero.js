@@ -39,8 +39,12 @@ function initStats() {
   const strip = document.querySelector('.stats');
   if (!strip) return;
 
+  // Markup holds the real values for no-JS; reset to 0 while the strip is still hidden.
+  const counters = strip.querySelectorAll('[data-count]');
+  counters.forEach(el => { el.textContent = '0'; });
+
   onFirstView(strip, () => {
-    strip.querySelectorAll('[data-count]').forEach(el => {
+    counters.forEach(el => {
       const to = Number(el.dataset.count);
       if (Number.isFinite(to)) countUp(el, to);
     });

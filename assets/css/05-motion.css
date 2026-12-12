@@ -42,6 +42,12 @@
 
 .js [data-reveal] {
   opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+  transition-delay: calc(var(--i, 0) * var(--stagger));
+}
+
+/* Tilted and depth elements own `transform`; they only fade in. */
+.js [data-reveal]:not([data-depth], [data-tilt]) {
   transform: translateY(1rem);
   transition:
     opacity var(--dur-base) var(--ease-out),
@@ -49,9 +55,106 @@
   transition-delay: calc(var(--i, 0) * var(--stagger));
 }
 
-.js [data-reveal].is-revealed {
-  opacity: 1;
-  transform: none;
+.js [data-reveal].is-revealed { opacity: 1; }
+
+.js [data-reveal].is-revealed:not([data-depth], [data-tilt]) { transform: none; }
+
+/* ── 3D composite ──────────────────────────────────────────────────────────
+   The one transform for depth and tilt. --dy/--dz/--drx/--dry come from scroll
+   depth (Task 5); --rx/--ry from pointer.js. */
+
+.js :is([data-depth], [data-tilt]) {
+  transform: perspective(1200px)
+    translate3d(0, calc(var(--dy, 0px) + var(--lift, 0px)), var(--dz, 0px))
+    rotateX(calc(var(--drx, 0deg) + var(--rx, 0deg)))
+    rotateY(calc(var(--dry, 0deg) + var(--ry, 0deg)));
+  transform-style: preserve-3d;
+  /* No transform transition: --p and the pointer already ease the motion. */
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+/* Keyboard users get a fixed, gentle lifted pose. */
+.js [data-tilt]:focus-within {
+  --rx: -3deg;
+  --ry: 3deg;
+}
+
+/* ── scroll depth ──────────────────────────────────────────────────────────
+   depth.js writes --p (-1 arriving … 0 at rest … 1 leaving). All tuning lives
+   here. Limits: rotation <= 8deg, Z travel <= 120px, blur <= 2px (layers only). */
+
+.js [data-depth] {
+  --pa: min(var(--p, 0), 0);
+  --pl: max(var(--p, 0), 0);
+}
+
+.js :is([data-depth="section"], [data-depth="grid"], [data-depth="timeline"]) {
+  --dy: calc(var(--pa) * -3rem);
+  --dz: calc((var(--pl) - var(--pa)) * -120px);
+  --drx: calc(var(--pa) * -8deg + var(--pl) * -4deg);
+  opacity: calc(1 + var(--pa) * 0.6 - var(--pl) * 0.3);
+}
+
+.js [data-depth="grid"] { --dz: calc((var(--pl) - var(--pa)) * -80px); }
+
+/* A container of 3D children stays flat, or a child pushed back in Z falls behind it and loses clicks. */
+.js [data-depth]:has([data-depth], [data-tilt]) { transform-style: flat; }
+
+.js [data-depth="timeline"] { --dry: calc(var(--pa) * var(--side, 1) * 8deg); }
+.js .tl:nth-child(odd) { --side: 1; }
+.js .tl:nth-child(even) { --side: -1; }
+
+.js [data-depth="layer"] {
+  --dy: calc(var(--p, 0) * var(--depth, 1) * -2rem);
+  filter: blur(calc(max(var(--p, 0), -1 * var(--p, 0)) * 2px));
+}
+
+/* The career line glows as it draws. */
+.timeline__line {
+  filter: drop-shadow(0 0 calc(var(--draw, 0) * 8px) var(--neon-a));
+}
+
+/* Inner layers drift toward the pointer: 2D parallax, so the glass blur on
+   the parent never has to preserve real Z. */
+.js [data-z] {
+  --z: 24px;
+  transform: translate(calc(var(--tx, 0) * var(--z) * 0.6), calc(var(--ty, 0) * var(--z) * 0.6));
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.js .card__title[data-z] { --z: 40px; }
+.js .card__tags[data-z] { --z: 24px; }
+.js .tile__chip[data-z] { --z: 30px; }
+.js .tl__role[data-z] { --z: 24px; }
+
+/* Touch: no tilt, a brief press-in instead. */
+@media (pointer: coarse) {
+  .js [data-tilt]:active { --dz: -12px; }
+}
+
+/* Magnetic buttons pulse a neon halo on hover; the halo is a pseudo-element so
+   only its opacity animates. */
+[data-magnetic] { position: relative; }
+
+[data-magnetic]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--glow-m);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes neon-pulse {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+[data-magnetic]:hover::after {
+  animation: neon-pulse 1.6s ease-in-out infinite alternate;
 }
 
 /* ── reduced motion ────────────────────────────────────────────────────────
@@ -67,6 +170,14 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
+  .js :is([data-depth], [data-tilt]),
+  .js [data-z] { transform: none; }
+
+  .js [data-depth] { opacity: 1; filter: none; }
+
+  .cursor-light, .cursor-trail { display: none; }
+  .section__deco, .hero__backdrop { translate: none; }
 
   /* Content must still arrive — never leave a reveal stuck at opacity 0. */
   .js [data-reveal] {

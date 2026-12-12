@@ -197,5 +197,199 @@ head = html.split('</head>')[0]
 if 'data-theme' not in head:
     fails.append('no pre-paint theme boot script in <head>')
 
+# 10. hero h1 and pitch must be visible at first paint, not waiting on JS
+for pat in (r'<h1 class="hero__name"[^>]*>', r'<p class="hero__pitch"[^>]*>'):
+    m = re.search(pat, html)
+    if not m or 'data-reveal' in m.group(0):
+        fails.append('hero h1/pitch missing or carries data-reveal: %s' % pat)
+
+# 11. no third-party font or analytics requests in <head>
+for bad in ('googletagmanager', 'fonts.googleapis.com'):
+    if bad in head:
+        fails.append('<head> references %s' % bad)
+
+# 12. first-paint JS (static import graph from main.js) <= 30 KB gzip
+import gzip
+
+def first_paint_js_bytes():
+    seen, total, todo = set(), 0, ['main.js']
+    first_paint_js_bytes.seen = seen
+    while todo:
+        f = todo.pop()
+        if f in seen:
+            continue
+        seen.add(f)
+        data = open(os.path.join(JS, f), 'rb').read()
+        total += len(gzip.compress(data))
+        src = data.decode('utf-8')
+        todo += [os.path.basename(m) for m in re.findall(
+            r"(?:import\s[^;'\"]*?from\s*|import\s*)['\"](\./[^'\"]+\.js)['\"]", src)]
+    return total
+
+_fp = first_paint_js_bytes()
+if _fp > 30720:
+    fails.append('first-paint JS is %d bytes gzip, over the 30720 budget' % _fp)
+
+# 18. metric-matched fallback faces, so the font swap doesn't shift layout
+_base = open(os.path.join(CSS, '02-base.css'), encoding='utf-8').read()
+_tok = open(os.path.join(CSS, '01-tokens.css'), encoding='utf-8').read()
+_ff = re.findall(r'@font-face\s*\{([^}]*)\}', _base)
+for fam, var_pat in (('Lato', r'--font-(?:display|body):\s*([^;]*);'),
+                     ('JetBrains Mono', r'--font-mono:\s*([^;]*);')):
+    fb = fam + ' Fallback'
+    blocks = [b for b in _ff if re.search(r'font-family:\s*"%s"' % re.escape(fb), b)]
+    if not blocks:
+        fails.append('no @font-face for "%s" in 02-base.css' % fb)
+    else:
+        b = blocks[0]
+        for need in ('src: local(', 'size-adjust', 'ascent-override',
+                     'descent-override', 'line-gap-override'):
+            if need not in b:
+                fails.append('"%s" @font-face lacks %s' % (fb, need))
+    for stack in re.findall(var_pat, _tok):
+        if '"%s", "%s"' % (fam, fb) not in stack:
+            fails.append('font stack must list "%s" right after "%s"' % (fb, fam))
+
+# 13. WCAG 2.1 contrast, computed from 01-tokens.css
+def _block(sel):
+    m = re.search(re.escape(sel) + r'\s*\{(.*?)\n\}', _tok, re.S)
+    return dict(re.findall(r'(--[\w-]+):\s*([^;]+);', re.sub(r'/\*.*?\*/', '', m.group(1), flags=re.S))) if m else {}
+
+def _hex(v):
+    v = v.strip().lstrip('#')
+    if len(v) == 3:
+        v = ''.join(c * 2 for c in v)
+    return tuple(int(v[i:i + 2], 16) / 255 for i in (0, 2, 4))
+
+def _lum(rgb):
+    f = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = map(f, rgb)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+def _ratio(a, b):
+    la, lb = sorted((_lum(_hex(a)), _lum(_hex(b))), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+_day = _block(':root')
+_themes = {'day': _day, 'night': dict(_day, **_block(':root[data-theme="night"]'))}
+
+def _val(theme, name):
+    v = _themes[theme].get(name, '').strip()
+    m = re.fullmatch(r'var\((--[\w-]+)\)', v)
+    if m:
+        v = _themes[theme].get(m.group(1), '').strip()
+    return v
+
+for _t in _themes:
+    for _name, _bgs, _min in (('--text', ('--canvas', '--surface'), 4.5),
+                              ('--text-muted', ('--canvas', '--surface'), 4.5),
+                              ('--accent-ink', ('--canvas', '--surface'), 4.5),
+                              ('--secondary', ('--canvas', '--surface'), 4.5),
+                              ('--accent', ('--canvas',), 3.0)):
+        for _bg in _bgs:
+            try:
+                _r = _ratio(_val(_t, _name), _val(_t, _bg))
+            except (ValueError, IndexError):
+                fails.append('cannot parse %s %s / %s' % (_t, _name, _bg))
+                continue
+            if _r < _min:
+                fails.append('contrast %s %s on %s is %.2f:1, needs %.1f'
+                             % (_t, _name, _bg, _r, _min))
+
+# 14. no colour literals in first-party JS (assets/vendor/ is not scanned)
+for _f in sorted(os.listdir(JS)):
+    if not _f.endswith('.js'):
+        continue
+    _src = open(os.path.join(JS, _f), encoding='utf-8').read()
+    _src = re.sub(r'/\*.*?\*/', '', _src, flags=re.S)
+    _src = re.sub(r'(^|[^:])//[^\n]*', r'\1', _src)
+    for _lit in re.findall(r'#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(', _src):
+        fails.append('colour literal in %s: %s' % (_f, _lit))
+
+# 15. the old hero sky (washes, stars, birds) and its tokens are retired
+for _bad in ('hero__star', 'hero__bird', 'hero__wash'):
+    if _bad in html:
+        fails.append('index.html still contains %s' % _bad)
+for _f in sorted(os.listdir(CSS)):
+    if _f.endswith('.css'):
+        _c = open(os.path.join(CSS, _f), encoding='utf-8').read()
+        for _bad in ('--sky-', '--wash-', '--star-opacity', '--bird-opacity'):
+            if _bad in _c:
+                fails.append('%s still contains %s' % (_f, _bad))
+
+# 16. depth markers: layers never hold text, and depth never shares an element with reveal
+class _Depth(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack, self.layer_depth, self.errors = [], 0, []
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if 'data-depth' in a and 'data-reveal' in a:
+            self.errors.append('<%s> has both data-depth and data-reveal (line %d)' % (tag, self.getpos()[0]))
+        if tag in VOID:
+            return
+        is_layer = a.get('data-depth') == 'layer'
+        self.stack.append(is_layer)
+        if is_layer:
+            self.layer_depth += 1
+    def handle_endtag(self, tag):
+        if tag in VOID or not self.stack:
+            return
+        if self.stack.pop():
+            self.layer_depth -= 1
+    def handle_data(self, data):
+        if self.layer_depth and data.strip():
+            self.errors.append('text inside data-depth="layer" (line %d): %r' % (self.getpos()[0], data.strip()[:30]))
+
+_d = _Depth()
+_d.feed(html)
+fails.extend(_d.errors)
+
+# 17. vendored Three.js: local only, pinned, referenced, and never on the first-paint path
+for _f in sorted(os.listdir(JS)):
+    if _f.endswith('.js'):
+        _src = open(os.path.join(JS, _f), encoding='utf-8').read()
+        if re.search(r"(?:from\s*|import\s*\(?\s*)['\"]https?:", _src):
+            fails.append('%s imports from a URL; vendor it under assets/vendor/' % _f)
+
+_hs_path = os.path.join(JS, 'hero-scene.js')
+VENDOR = os.path.join(ROOT, 'assets/vendor')
+if not os.path.exists(_hs_path):
+    fails.append('assets/js/hero-scene.js is missing')
+else:
+    _hs = open(_hs_path, encoding='utf-8').read()
+    if not re.match(r'//\s*three r\d+', _hs):
+        fails.append('hero-scene.js must start with a "// three rNNN (vendored)" comment')
+    _three = re.findall(r"from\s*['\"]([^'\"]*three[^'\"]*)['\"]", _hs)
+    if not _three or any(not t.startswith('../vendor/') for t in _three):
+        fails.append('hero-scene.js must import Three.js only from ../vendor/')
+    if 'hero-scene.js' in first_paint_js_bytes.seen:
+        fails.append('hero-scene.js is on the first-paint import graph; it must be dynamic-import only')
+    if os.path.isdir(VENDOR):
+        _refs = set(os.path.basename(t) for t in _three)
+        _todo = list(_refs)
+        while _todo:
+            _v = _todo.pop()
+            _vp = os.path.join(VENDOR, _v)
+            if os.path.exists(_vp):
+                for _m in re.findall(r"from\s*['\"]\./([^'\"]+)['\"]", open(_vp, encoding='utf-8').read()):
+                    if _m not in _refs:
+                        _refs.add(_m); _todo.append(_m)
+        for _v in sorted(os.listdir(VENDOR)):
+            if _v not in _refs:
+                fails.append('assets/vendor/%s is not referenced by hero-scene.js' % _v)
+        for _v in _refs:
+            if not os.path.exists(os.path.join(VENDOR, _v)):
+                fails.append('assets/vendor/%s is referenced but missing' % _v)
+
+# 19. retired violet/magenta values must not linger in any stylesheet
+_retired = ('ff4fd8', '255 79 216', '7b5cff', '6c5ce7', '4433c9', 'f5f7fc', '68 51 201')
+for _f in sorted(os.listdir(CSS)):
+    if _f.endswith('.css'):
+        _c = open(os.path.join(CSS, _f), encoding='utf-8').read().lower()
+        for _bad in _retired:
+            if _bad in _c:
+                fails.append('%s still contains retired colour %s' % (_f, _bad))
+
 print('\n'.join('FAIL ' + f for f in fails) if fails else 'OK all checks passed')
 sys.exit(1 if fails else 0)
