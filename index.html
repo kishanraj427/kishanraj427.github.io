@@ -26,10 +26,8 @@
     })();
   </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=JetBrains+Mono:wght@400&display=swap" />
-
+  <link rel="preload" href="assets/fonts/lato-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="assets/fonts/lato-900.woff2" as="font" type="font/woff2" crossorigin />
 
   <link rel="stylesheet" href="assets/css/01-tokens.css" />
   <link rel="stylesheet" href="assets/css/02-base.css" />
@@ -38,16 +36,6 @@
   <link rel="stylesheet" href="assets/css/05-motion.css" />
 
   <link rel="shortcut icon" type="image/x-icon" href="assets/images/favicon.ico" />
-
-  <!-- Global site tag (gtag.js) - Google Analytics -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-LERHT2CLSR"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { dataLayer.push(arguments); }
-    gtag('js', new Date());
-
-    gtag('config', 'G-LERHT2CLSR');
-  </script>
 
 </head>
 
@@ -131,58 +119,16 @@
     <main id="content">
       <!-- Hero -->
       <section class="hero" id="hero">
-        <div class="hero__sky" aria-hidden="true">
-          <span class="hero__wash hero__wash--a"></span>
-          <span class="hero__wash hero__wash--b"></span>
-
-          <!-- night: one star twinkles at a time, at random intervals -->
-          <span class="hero__star" style="--x:9%; --y:22%"></span>
-          <span class="hero__star" style="--x:17%; --y:48%"></span>
-          <span class="hero__star" style="--x:26%; --y:13%"></span>
-          <span class="hero__star" style="--x:34%; --y:35%"></span>
-          <span class="hero__star" style="--x:43%; --y:58%"></span>
-          <span class="hero__star" style="--x:52%; --y:19%"></span>
-          <span class="hero__star" style="--x:61%; --y:42%"></span>
-          <span class="hero__star" style="--x:69%; --y:11%"></span>
-          <span class="hero__star" style="--x:77%; --y:30%"></span>
-          <span class="hero__star" style="--x:84%; --y:52%"></span>
-          <span class="hero__star" style="--x:91%; --y:20%"></span>
-          <span class="hero__star" style="--x:96%; --y:38%"></span>
-
-          <!-- day: a loose flock of 2 to 4 crosses at random intervals -->
-          <span class="hero__bird">
-            <svg viewBox="0 0 40 14" aria-hidden="true" focusable="false">
-              <path class="hero__bird-wing" d="M2 9 Q10 1 19 8" />
-              <path class="hero__bird-wing" d="M21 8 Q30 1 38 9" />
-            </svg>
-          </span>
-          <span class="hero__bird">
-            <svg viewBox="0 0 40 14" aria-hidden="true" focusable="false">
-              <path class="hero__bird-wing" d="M2 9 Q10 1 19 8" />
-              <path class="hero__bird-wing" d="M21 8 Q30 1 38 9" />
-            </svg>
-          </span>
-          <span class="hero__bird">
-            <svg viewBox="0 0 40 14" aria-hidden="true" focusable="false">
-              <path class="hero__bird-wing" d="M2 9 Q10 1 19 8" />
-              <path class="hero__bird-wing" d="M21 8 Q30 1 38 9" />
-            </svg>
-          </span>
-          <span class="hero__bird">
-            <svg viewBox="0 0 40 14" aria-hidden="true" focusable="false">
-              <path class="hero__bird-wing" d="M2 9 Q10 1 19 8" />
-              <path class="hero__bird-wing" d="M21 8 Q30 1 38 9" />
-            </svg>
-          </span>
-        </div>
+        <div class="hero__backdrop" aria-hidden="true"></div>
+        <canvas class="hero__scene" aria-hidden="true" tabindex="-1"></canvas>
 
         <div class="hero__inner">
           <div class="hero__body">
             <p class="hero__eyebrow mono" data-reveal>Senior Software Engineer</p>
 
-            <h1 class="hero__name" data-reveal>Raj Kishan Prasad</h1>
+            <h1 class="hero__name">Raj Kishan Prasad</h1>
 
-            <p class="hero__pitch" data-reveal>
+            <p class="hero__pitch">
               I turn complex business needs into scalable, high-performing
               applications. Right now that means AI-powered web SaaS for the
               insurance sector at Eicore.
@@ -196,19 +142,19 @@
 
             <ul class="stats" data-reveal>
               <li class="stat">
-                <span class="stat__value"><span data-count="2">0</span>+</span>
+                <span class="stat__value"><span data-count="2">2</span>+</span>
                 <span class="stat__label mono">years of<br />experience</span>
               </li>
               <li class="stat">
-                <span class="stat__value"><span data-count="5">0</span>+</span>
+                <span class="stat__value"><span data-count="5">5</span>+</span>
                 <span class="stat__label mono">enterprise projects<br />delivered</span>
               </li>
               <li class="stat">
-                <span class="stat__value"><span data-count="4">0</span>+</span>
+                <span class="stat__value"><span data-count="4">4</span>+</span>
                 <span class="stat__label mono">domains<br />worked in</span>
               </li>
               <li class="stat">
-                <span class="stat__value"><span data-count="5">0</span>&#9733;</span>
+                <span class="stat__value"><span data-count="5">5</span>&#9733;</span>
                 <span class="stat__label mono">HackerRank<br />Problem Solving</span>
               </li>
             </ul>
@@ -228,7 +174,7 @@
             </a>
           </div>
 
-          <div class="hero__portrait" data-reveal>
+          <div class="hero__portrait" data-reveal data-tilt>
             <img src="assets/images/kishan.jpg" alt="Raj Kishan Prasad" width="420" height="420" />
           </div>
         </div>
@@ -242,7 +188,8 @@
 
       <!-- 01 / About -->
       <section class="section" id="about">
-        <header class="section-head" data-reveal>
+        <div class="section__deco" aria-hidden="true" data-depth="layer" style="--depth: 1.5"></div>
+        <header class="section-head" data-depth="section">
           <p class="section-number mono">01</p>
           <h2>Hi! I&#39;m Raj Kishan &#128587;</h2>
           <p class="section-pronouns mono">He/His</p>
@@ -250,7 +197,7 @@
           <p class="section-lede">Wow! A whole page just about me?</p>
         </header>
 
-        <div class="prose">
+        <div class="prose" data-depth="section">
           <p data-reveal>
             I&#39;m a senior software engineer, currently at Eicore, building an
             AI-powered web SaaS product for the insurance sector. Most of my time goes
@@ -282,7 +229,8 @@
 
       <!-- 02 / Superpowers -->
       <section class="section" id="superpowers">
-        <header class="section-head" data-reveal>
+        <div class="section__deco" aria-hidden="true" data-depth="layer" style="--depth: 1.5"></div>
+        <header class="section-head" data-depth="section">
           <p class="section-number mono">02</p>
           <h2>My Superpowers &#128170;</h2>
           <div class="rule" aria-hidden="true"></div>
@@ -292,85 +240,85 @@
           </p>
         </header>
 
-        <ul class="tiles">
-          <li class="tile" data-reveal>
-            <span class="tile__chip"><img src="assets/images/flutter.png" alt="" width="48" height="48" /></span>
+        <ul class="tiles" data-depth="section">
+          <li class="tile" data-depth="grid" data-tilt>
+            <span class="tile__chip" data-z><img src="assets/images/flutter.png" alt="" width="48" height="48" /></span>
             <span class="tile__name">Flutter</span>
           </li>
-          <li class="tile" data-reveal>
-            <span class="tile__chip"><img src="assets/images/android.png" alt="" width="48" height="48" /></span>
+          <li class="tile" data-depth="grid" data-tilt>
+            <span class="tile__chip" data-z><img src="assets/images/android.png" alt="" width="48" height="48" /></span>
             <span class="tile__name">Android Studio</span>
           </li>
-          <li class="tile" data-reveal>
-            <span class="tile__chip"><img src="assets/images/java.png" alt="" width="48" height="48" /></span>
+          <li class="tile" data-depth="grid" data-tilt>
+            <span class="tile__chip" data-z><img src="assets/images/java.png" alt="" width="48" height="48" /></span>
             <span class="tile__name">Java</span>
           </li>
-          <li class="tile" data-reveal>
-            <span class="tile__chip"><img src="assets/images/kotlin.png" alt="" width="48" height="48" /></span>
+          <li class="tile" data-depth="grid" data-tilt>
+            <span class="tile__chip" data-z><img src="assets/images/kotlin.png" alt="" width="48" height="48" /></span>
             <span class="tile__name">Kotlin</span>
           </li>
-          <li class="tile" data-reveal>
-            <span class="tile__chip"><img src="assets/images/sql.png" alt="" width="48" height="48" /></span>
+          <li class="tile" data-depth="grid" data-tilt>
+            <span class="tile__chip" data-z><img src="assets/images/sql.png" alt="" width="48" height="48" /></span>
             <span class="tile__name">SQL</span>
           </li>
-          <li class="tile" data-reveal>
-            <span class="tile__chip"><img src="assets/images/jetpack-compose.png" alt="" width="48" height="48" /></span>
+          <li class="tile" data-depth="grid" data-tilt>
+            <span class="tile__chip" data-z><img src="assets/images/jetpack-compose.png" alt="" width="48" height="48" /></span>
             <span class="tile__name">Jetpack Compose</span>
           </li>
-          <li class="tile" data-reveal>
-            <span class="tile__chip"><img src="assets/images/node.png" alt="" width="48" height="48" /></span>
+          <li class="tile" data-depth="grid" data-tilt>
+            <span class="tile__chip" data-z><img src="assets/images/node.png" alt="" width="48" height="48" /></span>
             <span class="tile__name">Node</span>
           </li>
-          <li class="tile" data-reveal>
-            <span class="tile__chip"><img src="assets/images/express.png" alt="" width="48" height="48" /></span>
+          <li class="tile" data-depth="grid" data-tilt>
+            <span class="tile__chip" data-z><img src="assets/images/express.png" alt="" width="48" height="48" /></span>
             <span class="tile__name">Express</span>
           </li>
-          <li class="tile" data-reveal>
-            <span class="tile__chip"><img src="assets/images/typescript.png" alt="" width="48" height="48" /></span>
+          <li class="tile" data-depth="grid" data-tilt>
+            <span class="tile__chip" data-z><img src="assets/images/typescript.png" alt="" width="48" height="48" /></span>
             <span class="tile__name">TypeScript</span>
           </li>
-          <li class="tile" data-reveal>
-            <span class="tile__chip"><img src="assets/images/c.png" alt="" width="48" height="48" /></span>
+          <li class="tile" data-depth="grid" data-tilt>
+            <span class="tile__chip" data-z><img src="assets/images/c.png" alt="" width="48" height="48" /></span>
             <span class="tile__name">C</span>
           </li>
-          <li class="tile" data-reveal>
-            <span class="tile__chip"><img src="assets/images/cpp.png" alt="" width="48" height="48" /></span>
+          <li class="tile" data-depth="grid" data-tilt>
+            <span class="tile__chip" data-z><img src="assets/images/cpp.png" alt="" width="48" height="48" /></span>
             <span class="tile__name">C++</span>
           </li>
-          <li class="tile" data-reveal>
-            <span class="tile__chip"><img src="assets/images/web.png" alt="" width="48" height="48" /></span>
+          <li class="tile" data-depth="grid" data-tilt>
+            <span class="tile__chip" data-z><img src="assets/images/web.png" alt="" width="48" height="48" /></span>
             <span class="tile__name">HTML5 + CSS3</span>
           </li>
-          <li class="tile" data-reveal>
-            <span class="tile__chip"><img src="assets/images/angular.png" alt="" width="48" height="48" /></span>
+          <li class="tile" data-depth="grid" data-tilt>
+            <span class="tile__chip" data-z><img src="assets/images/angular.png" alt="" width="48" height="48" /></span>
             <span class="tile__name">Angular</span>
           </li>
-          <li class="tile" data-reveal>
-            <span class="tile__chip"><img src="assets/images/react.png" alt="" width="48" height="48" /></span>
+          <li class="tile" data-depth="grid" data-tilt>
+            <span class="tile__chip" data-z><img src="assets/images/react.png" alt="" width="48" height="48" /></span>
             <span class="tile__name">React</span>
           </li>
-          <li class="tile" data-reveal>
-            <span class="tile__chip"><img src="assets/images/git.png" alt="" width="48" height="48" /></span>
+          <li class="tile" data-depth="grid" data-tilt>
+            <span class="tile__chip" data-z><img src="assets/images/git.png" alt="" width="48" height="48" /></span>
             <span class="tile__name">Git</span>
           </li>
-          <li class="tile" data-reveal>
-            <span class="tile__chip"><img src="assets/images/firebase.png" alt="" width="48" height="48" /></span>
+          <li class="tile" data-depth="grid" data-tilt>
+            <span class="tile__chip" data-z><img src="assets/images/firebase.png" alt="" width="48" height="48" /></span>
             <span class="tile__name">Firebase</span>
           </li>
-          <li class="tile" data-reveal>
-            <span class="tile__chip"><img src="assets/images/python.png" alt="" width="48" height="48" /></span>
+          <li class="tile" data-depth="grid" data-tilt>
+            <span class="tile__chip" data-z><img src="assets/images/python.png" alt="" width="48" height="48" /></span>
             <span class="tile__name">Python</span>
           </li>
-          <li class="tile" data-reveal>
-            <span class="tile__chip"><img src="assets/images/spring-boot.png" alt="" width="48" height="48" /></span>
+          <li class="tile" data-depth="grid" data-tilt>
+            <span class="tile__chip" data-z><img src="assets/images/spring-boot.png" alt="" width="48" height="48" /></span>
             <span class="tile__name">Spring Boot</span>
           </li>
-          <li class="tile" data-reveal>
-            <span class="tile__chip"><img src="assets/images/playwright.png" alt="" width="48" height="48" /></span>
+          <li class="tile" data-depth="grid" data-tilt>
+            <span class="tile__chip" data-z><img src="assets/images/playwright.png" alt="" width="48" height="48" /></span>
             <span class="tile__name">Playwright</span>
           </li>
-          <li class="tile" data-reveal>
-            <span class="tile__chip"><img src="assets/images/claudecode-color.png" alt="" width="48" height="48" /></span>
+          <li class="tile" data-depth="grid" data-tilt>
+            <span class="tile__chip" data-z><img src="assets/images/claudecode-color.png" alt="" width="48" height="48" /></span>
             <span class="tile__name">Claude Code</span>
           </li>
         </ul>
@@ -378,7 +326,8 @@
 
       <!-- 03 / Career -->
       <section class="section" id="career">
-        <header class="section-head" data-reveal>
+        <div class="section__deco" aria-hidden="true" data-depth="layer" style="--depth: 1.5"></div>
+        <header class="section-head" data-depth="section">
           <p class="section-number mono">03</p>
           <h2>Career &#128188;</h2>
           <div class="rule" aria-hidden="true"></div>
@@ -387,16 +336,16 @@
           </p>
         </header>
 
-        <div class="timeline">
+        <div class="timeline" data-depth="section">
           <div class="timeline__track" aria-hidden="true">
             <span class="timeline__line"></span>
           </div>
           <ol class="timeline__list">
 
-          <li class="tl" data-reveal>
+          <li class="tl" data-depth="timeline" data-tilt>
             <span class="tl__node" aria-hidden="true"></span>
             <p class="tl__dates mono">Aug 2026 &mdash; Present</p>
-            <h3 class="tl__role">Senior Software Engineer</h3>
+            <h3 class="tl__role" data-z>Senior Software Engineer</h3>
             <p class="tl__org">
               <a href="https://www.eicoretech.com/" target="_blank" rel="noopener noreferrer">Eicore</a>
               <span class="tl__meta mono">Gurugram &middot; On-site</span>
@@ -408,10 +357,10 @@
             </p>
           </li>
 
-          <li class="tl" data-reveal>
+          <li class="tl" data-depth="timeline" data-tilt>
             <span class="tl__node" aria-hidden="true"></span>
             <p class="tl__dates mono">Mar 2026 &mdash; Aug 2026</p>
-            <h3 class="tl__role">Software Engineer</h3>
+            <h3 class="tl__role" data-z>Software Engineer</h3>
             <p class="tl__org">
               <a href="https://www.eicoretech.com/" target="_blank" rel="noopener noreferrer">Eicore</a>
               <span class="tl__meta mono">Gurugram &middot; On-site</span>
@@ -422,10 +371,10 @@
             </p>
           </li>
 
-          <li class="tl" data-reveal>
+          <li class="tl" data-depth="timeline" data-tilt>
             <span class="tl__node" aria-hidden="true"></span>
             <p class="tl__dates mono">Jun 2025 &mdash; Feb 2026</p>
-            <h3 class="tl__role">Software Engineer</h3>
+            <h3 class="tl__role" data-z>Software Engineer</h3>
             <p class="tl__org">
               <a href="https://essentia.dev/" target="_blank" rel="noopener noreferrer">essentia.dev</a>
               <span class="tl__meta mono">Noida &middot; On-site</span>
@@ -437,10 +386,10 @@
             </p>
           </li>
 
-          <li class="tl" data-reveal>
+          <li class="tl" data-depth="timeline" data-tilt>
             <span class="tl__node" aria-hidden="true"></span>
             <p class="tl__dates mono">Jan 2024 &mdash; May 2025</p>
-            <h3 class="tl__role">Full-Stack Mobile Developer</h3>
+            <h3 class="tl__role" data-z>Full-Stack Mobile Developer</h3>
             <p class="tl__org">
               <a href="https://witbybit.com/" target="_blank" rel="noopener noreferrer">Wit/Bit</a>
               <span class="tl__meta mono">Kolkata &middot; Remote</span>
@@ -452,10 +401,10 @@
             </p>
           </li>
 
-          <li class="tl" data-reveal>
+          <li class="tl" data-depth="timeline" data-tilt>
             <span class="tl__node" aria-hidden="true"></span>
             <p class="tl__dates mono">Sep 2023 &mdash; Jan 2024</p>
-            <h3 class="tl__role">Internship</h3>
+            <h3 class="tl__role" data-z>Internship</h3>
             <p class="tl__org">
               <a href="https://www.learnship.com/" target="_blank" rel="noopener noreferrer">Learnship</a>
               <span class="tl__meta mono">Chennai &middot; On-site</span>
@@ -467,10 +416,10 @@
             </p>
           </li>
 
-          <li class="tl tl--edu" data-reveal>
+          <li class="tl tl--edu" data-depth="timeline" data-tilt>
             <span class="tl__node" aria-hidden="true"></span>
             <p class="tl__dates mono">Sep 2022 &mdash; May 2024</p>
-            <h3 class="tl__role">Master of Computer Applications</h3>
+            <h3 class="tl__role" data-z>Master of Computer Applications</h3>
             <p class="tl__org">
               <a href="https://vit.ac.in/" target="_blank" rel="noopener noreferrer">Vellore Institute of Technology</a>
               <span class="tl__meta mono">Grade 9.01</span>
@@ -482,10 +431,10 @@
             </p>
           </li>
 
-          <li class="tl tl--edu" data-reveal>
+          <li class="tl tl--edu" data-depth="timeline" data-tilt>
             <span class="tl__node" aria-hidden="true"></span>
             <p class="tl__dates mono">2019 &mdash; 2022</p>
-            <h3 class="tl__role">B.Sc, Computer Science &amp; Cyber Security</h3>
+            <h3 class="tl__role" data-z>B.Sc, Computer Science &amp; Cyber Security</h3>
             <p class="tl__org">
               <a href="https://www.jrsu.ac.in/" target="_blank" rel="noopener noreferrer">Jharkhand Raksha Shakti University, Ranchi</a>
               <span class="tl__meta mono">Grade 9.19</span>
@@ -501,7 +450,8 @@
 
       <!-- 04 / Projects -->
       <section class="section" id="projects">
-        <header class="section-head" data-reveal>
+        <div class="section__deco" aria-hidden="true" data-depth="layer" style="--depth: 1.5"></div>
+        <header class="section-head" data-depth="section">
           <p class="section-number mono">04</p>
           <h2>Things I&#39;ve been upto &#128187;</h2>
           <div class="rule" aria-hidden="true"></div>
@@ -518,10 +468,10 @@
           <button class="chip" type="button" role="radio" aria-checked="false" data-filter="web">Web</button>
         </div>
 
-        <ul class="projects" id="projects-grid">
-          <li class="card card--featured" data-tags="flutter" data-reveal data-tilt>
-            <p class="card__tags mono">Flutter &middot; PostgreSQL &middot; WebSocket</p>
-            <h3 class="card__title">
+        <ul class="projects" id="projects-grid" data-depth="section">
+          <li class="card card--featured" data-tags="flutter" data-depth="grid" data-tilt>
+            <p class="card__tags mono" data-z>Flutter &middot; PostgreSQL &middot; WebSocket</p>
+            <h3 class="card__title" data-z>
               <a href="https://play.google.com/store/apps/details?id=com.wire.location" target="_blank" rel="noopener noreferrer">Wire</a>
             </h3>
             <p class="card__date mono">2026</p>
@@ -536,9 +486,9 @@
             </p>
           </li>
 
-          <li class="card" data-tags="flutter" data-reveal data-tilt>
-            <p class="card__tags mono">Flutter</p>
-            <h3 class="card__title">
+          <li class="card" data-tags="flutter" data-depth="grid" data-tilt>
+            <p class="card__tags mono" data-z>Flutter</p>
+            <h3 class="card__title" data-z>
               <a href="https://play.google.com/store/apps/details?id=com.devsmaven.tour360" target="_blank" rel="noopener noreferrer">Tour 360&deg;</a>
             </h3>
             <p class="card__date mono">2024</p>
@@ -551,9 +501,9 @@
             </p>
           </li>
 
-          <li class="card" data-tags="flutter" data-reveal data-tilt>
-            <p class="card__tags mono">Flutter</p>
-            <h3 class="card__title">
+          <li class="card" data-tags="flutter" data-depth="grid" data-tilt>
+            <p class="card__tags mono" data-z>Flutter</p>
+            <h3 class="card__title" data-z>
               <a href="https://github.com/kishanraj427/harber?tab=readme-ov-file#harber" target="_blank" rel="noopener noreferrer">Harber</a>
             </h3>
             <p class="card__date mono">2023</p>
@@ -566,9 +516,9 @@
             </p>
           </li>
 
-          <li class="card" data-tags="android" data-reveal data-tilt>
-            <p class="card__tags mono">Jetpack Compose &middot; Firebase &middot; OneSignal</p>
-            <h3 class="card__title">
+          <li class="card" data-tags="android" data-depth="grid" data-tilt>
+            <p class="card__tags mono" data-z>Jetpack Compose &middot; Firebase &middot; OneSignal</p>
+            <h3 class="card__title" data-z>
               <a href="https://play.google.com/store/apps/details?id=com.jrsu.jharkhand.raksha.shakti.university" target="_blank" rel="noopener noreferrer">JRSU App</a>
             </h3>
             <p class="card__date mono">2022</p>
@@ -582,9 +532,9 @@
             </p>
           </li>
 
-          <li class="card" data-tags="flutter" data-reveal data-tilt>
-            <p class="card__tags mono">Flutter &middot; Firebase</p>
-            <h3 class="card__title">
+          <li class="card" data-tags="flutter" data-depth="grid" data-tilt>
+            <p class="card__tags mono" data-z>Flutter &middot; Firebase</p>
+            <h3 class="card__title" data-z>
               <a href="https://play.google.com/store/apps/details?id=com.jac.jacboard.jacquestion.jac_elearning" target="_blank" rel="noopener noreferrer">JAC eLearning</a>
             </h3>
             <p class="card__date mono">2021</p>
@@ -598,9 +548,9 @@
             </p>
           </li>
 
-          <li class="card" data-tags="flutter" data-reveal data-tilt>
-            <p class="card__tags mono">Flutter</p>
-            <h3 class="card__title">
+          <li class="card" data-tags="flutter" data-depth="grid" data-tilt>
+            <p class="card__tags mono" data-z>Flutter</p>
+            <h3 class="card__title" data-z>
               <a href="https://play.google.com/store/apps/details?id=com.devs_maven.pdftoaudiobook" target="_blank" rel="noopener noreferrer">PDF to Audio</a>
             </h3>
             <p class="card__date mono">2021</p>
@@ -612,9 +562,9 @@
             </p>
           </li>
 
-          <li class="card" data-tags="android" data-reveal data-tilt>
-            <p class="card__tags mono">Android &middot; Kotlin &middot; SQLite</p>
-            <h3 class="card__title">
+          <li class="card" data-tags="android" data-depth="grid" data-tilt>
+            <p class="card__tags mono" data-z>Android &middot; Kotlin &middot; SQLite</p>
+            <h3 class="card__title" data-z>
               <a href="https://play.google.com/store/apps/details?id=com.shopping.handlemoney" target="_blank" rel="noopener noreferrer">Monthly Expense Manager</a>
             </h3>
             <p class="card__date mono">2021</p>
@@ -627,9 +577,9 @@
             </p>
           </li>
 
-          <li class="card" data-tags="web" data-reveal data-tilt>
-            <p class="card__tags mono">Angular</p>
-            <h3 class="card__title">
+          <li class="card" data-tags="web" data-depth="grid" data-tilt>
+            <p class="card__tags mono" data-z>Angular</p>
+            <h3 class="card__title" data-z>
               <a href="https://peaceful-paprenjak-75febb.netlify.app/" target="_blank" rel="noopener noreferrer">Typing Test</a>
             </h3>
             <p class="card__date mono">2023</p>
@@ -641,9 +591,9 @@
             </p>
           </li>
 
-          <li class="card" data-tags="web flutter" data-reveal data-tilt>
-            <p class="card__tags mono">Flutter Web</p>
-            <h3 class="card__title">
+          <li class="card" data-tags="web flutter" data-depth="grid" data-tilt>
+            <p class="card__tags mono" data-z>Flutter Web</p>
+            <h3 class="card__title" data-z>
               <a href="https://dont-press.web.app" target="_blank" rel="noopener noreferrer">Do Not Press</a>
             </h3>
             <p class="card__date mono">2023</p>
@@ -661,7 +611,8 @@
 
       <!-- 05 / Say Hi -->
       <section class="section" id="contact">
-        <header class="section-head" data-reveal>
+        <div class="section__deco" aria-hidden="true" data-depth="layer" style="--depth: 1.5"></div>
+        <header class="section-head" data-depth="section">
           <p class="section-number mono">05</p>
           <h2>Say Hi! &#128075;</h2>
           <div class="rule" aria-hidden="true"></div>
@@ -671,7 +622,7 @@
           </p>
         </header>
 
-        <form id="contact-form" class="form" action="https://formspree.io/f/xzzbqjbk" method="POST" novalidate data-reveal>
+        <form id="contact-form" class="form" action="https://formspree.io/f/xzzbqjbk" method="POST" novalidate data-depth="section">
           <div class="form__row">
             <div class="field">
               <label for="field-name">Name</label>
@@ -782,6 +733,8 @@
     </nav>
   </div>
 
+  <div class="cursor-light" aria-hidden="true"></div>
+  <canvas class="cursor-trail" aria-hidden="true"></canvas>
 
   <script type="module" src="assets/js/main.js"></script>
 </body>

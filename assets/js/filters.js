@@ -1,5 +1,7 @@
 /* filters.js — project filtering with a FLIP animation. Replaces Isotope. */
 
+import { refreshDepth } from './depth.js';
+
 const DUR = 320; // --dur-base
 const EASE = 'cubic-bezier(.22,.61,.36,1)'; // --ease-out
 
@@ -31,6 +33,7 @@ export function initFilters() {
     });
 
     if (empty) empty.hidden = shown > 0;
+    refreshDepth();
     if (reduced()) return;
 
     cards.forEach(c => {
@@ -80,27 +83,5 @@ export function initFilters() {
       e.preventDefault();
       select(chips[(i + dir + chips.length) % chips.length]);
     });
-  });
-}
-
-/* Subtle tilt on project cards. Cards only — never on anything containing a
-   magnetic button, or the two transforms compound and fight. */
-export function initTilt() {
-  if (reduced() || !matchMedia('(pointer: fine)').matches) return;
-
-  const MAX = 4; // degrees
-
-  document.querySelectorAll('[data-tilt]').forEach(card => {
-    const reset = () => { card.style.transform = ''; };
-
-    card.addEventListener('pointermove', e => {
-      const r = card.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width - 0.5;
-      const py = (e.clientY - r.top) / r.height - 0.5;
-      card.style.transform =
-        `perspective(700px) rotateX(${-py * MAX}deg) rotateY(${px * MAX}deg)`;
-    });
-
-    card.addEventListener('pointerleave', reset);
   });
 }

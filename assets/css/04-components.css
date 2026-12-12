@@ -35,7 +35,7 @@
 }
 
 .theme-toggle:hover {
-  box-shadow: var(--glow);
+  box-shadow: var(--glow-m);
   transform: translateY(-1px);
 }
 
@@ -107,18 +107,22 @@
 .button:hover {
   color: var(--text);
   border-color: var(--accent);
-  box-shadow: var(--glow);
+  box-shadow: var(--glow-m);
 }
 
 .button--primary {
-  background: var(--accent-ink);
-  border-color: var(--accent-ink);
+  border-color: transparent;
+  background:
+    linear-gradient(var(--accent-ink), var(--accent-ink)) padding-box,
+    var(--iridescent) border-box;
+  box-shadow: var(--glow-s);
   color: var(--surface);
 }
 
 .button--primary:hover {
   color: var(--surface);
-  border-color: var(--accent-ink);
+  border-color: transparent;
+  box-shadow: var(--glow-m);
 }
 
 /* ── stat strip ────────────────────────────────────────────────────────── */
@@ -322,9 +326,9 @@
 }
 
 .tile:hover {
-  transform: translateY(-3px);
+  --lift: -3px;
   border-color: var(--accent);
-  box-shadow: var(--glow);
+  box-shadow: var(--glow-m);
 }
 
 .tile:hover .tile__name { color: var(--text); }
@@ -487,7 +491,7 @@
 .card--featured {
   grid-column: 1 / -1;
   border-color: var(--accent);
-  box-shadow: var(--glow);
+  box-shadow: var(--glow-m);
 }
 
 .card__tags { color: var(--accent-ink); font-size: var(--step--1); }
@@ -556,7 +560,7 @@
 .field textarea:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: var(--glow);
+  box-shadow: var(--glow-m);
 }
 
 .field textarea { resize: vertical; min-height: 8rem; }
@@ -629,4 +633,115 @@
 .footer__social a:hover {
   color: var(--accent-ink);
   border-color: var(--accent);
+}
+
+/* ── glass surfaces ────────────────────────────────────────────────────────
+   Solid --surface is the fallback; blur applies where supported. */
+
+.card,
+.tile,
+.tl,
+.form,
+.hero__portrait {
+  background: var(--surface);
+  border: 1px solid var(--glass-border);
+}
+
+.card--featured { border-color: var(--accent); }
+
+.tl {
+  margin-inline-start: var(--space-l);
+  padding: var(--space-s) var(--space-m);
+  border-radius: var(--radius-m);
+}
+
+.tl__node {
+  inset-inline-start: calc(-1 * var(--space-l) - 1px);
+  top: calc(var(--space-s) + 0.55rem);
+}
+
+.form {
+  padding: var(--space-m);
+  border-radius: var(--radius-m);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .card,
+  .tile,
+  .tl,
+  .form,
+  .hero__portrait {
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+  }
+}
+
+/* ── pointer light: glare, edge glow, ambient ──────────────────────────────
+   Opacity-only reveals; the angle comes from pointer.js (--gx/--gy). */
+
+[data-tilt] { position: relative; }
+
+/* Light sheen that follows the pointer. */
+[data-tilt]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%),
+    color-mix(in srgb, var(--neon-a) 18%, transparent), transparent 60%);
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+:root:not([data-theme="night"]) [data-tilt]::after {
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%),
+    color-mix(in srgb, var(--sheen) 55%, transparent), transparent 55%);
+  mix-blend-mode: soft-light;
+}
+
+/* Border brightens on the side nearest the pointer. */
+[data-tilt]::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), var(--neon-a), transparent 45%);
+  mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+[data-tilt]:is(:hover, .is-tilting)::after,
+[data-tilt]:is(:hover, .is-tilting)::before { opacity: 1; }
+
+/* Cursor light: sits above content, never intercepts clicks, below the fixed UI (z 50+). */
+.cursor-light {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: var(--cursor-blend);
+  background: radial-gradient(28rem circle at var(--mx, 50%) var(--my, 30%),
+    var(--cursor-light), transparent 70%);
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+
+.has-pointer .cursor-light { opacity: var(--cursor-strength); }
+
+.cursor-trail {
+  position: fixed;
+  inset: 0;
+  z-index: 41;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+
+@media (pointer: coarse) {
+  .cursor-light, .cursor-trail { display: none; }
 }

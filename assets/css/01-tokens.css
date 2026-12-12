@@ -5,19 +5,24 @@
 
    Measured contrast ratios (WCAG 2.1, sRGB). Target: 4.5:1 body, 3:1 large/UI.
 
-   DAY (canvas #faf6ef, surface #fffdf8)
+   DAY, nature (canvas #faf6ef, surface #fffdf8)
      --text       #1c1a17  canvas  16.12:1   surface  17.08:1   body
      --text-muted #6b6459  canvas   5.43:1   surface   5.75:1   body
      --accent-ink #1d6b3f  canvas   6.04:1   surface   6.40:1   body
-     --accent     #2f9e5e  canvas   3.16:1   surface   3.35:1   decoration + large
+     --secondary  #9a5b12  canvas   5.03:1   surface   5.33:1   body
+     --accent     #2f9e5e  canvas   3.16:1                      decoration + large
      --border     #e6ddcd  canvas   1.25:1   surface   1.33:1   non-contrast
 
-   NIGHT (canvas #0d1117, surface #161b22)
+   NIGHT, cyan and indigo (canvas #0d1117, surface #161b22)
      --text       #e8e6e3  canvas  15.19:1   surface  13.89:1   body
      --text-muted #9aa4b2  canvas   7.50:1   surface   6.86:1   body
      --accent-ink #7fe4f7  canvas  12.93:1   surface  11.81:1   body
-     --accent     #39d3ee  canvas  10.57:1   surface   9.66:1   decoration + large
+     --secondary  #c3cad6  canvas  11.48:1   surface  10.49:1   body
+     --accent     #39d3ee  canvas  10.57:1                      decoration + large
      --border     #2a323d  canvas   1.46:1   surface   1.34:1   non-contrast
+
+   --neon-a, --neon-b, the --scene-*, --cursor-light and --trail-* colours are
+   decoration, never text.
 
    Note --accent-ink inverts direction between themes: darker than --accent on
    the light canvas, lighter on the dark one. --accent is never used for text
@@ -37,7 +42,7 @@
   --text-muted: #6b6459;
   --accent: #2f9e5e;
   --accent-ink: #1d6b3f;
-  --secondary: #e0952f;
+  --secondary: #9a5b12;
   --border: #e6ddcd;
 
   /* chip behind skill logos: a raised plate that follows the theme.
@@ -48,27 +53,40 @@
 
   --shadow-1: 0 1px 2px rgb(28 26 23 / 6%), 0 2px 8px rgb(28 26 23 / 4%);
   --shadow-2: 0 4px 12px rgb(28 26 23 / 8%), 0 12px 32px rgb(28 26 23 / 6%);
-  --glow: 0 0 0 1px rgb(47 158 94 / 28%), 0 6px 24px rgb(47 158 94 / 18%);
+  --glow: var(--glow-m);
 
-  /* Hero backdrop. Two large, soft colour washes that drift slowly behind the
-     content. Abstract, not illustrative: no objects, nothing to "spot". The
-     washes are the only thing that moves, and they differ per theme. */
-  --sky-top: #eef4f4;
-  --sky-bottom: #faf6ef;
-  --wash-a: #2f9e5e;
-  --wash-b: #e0952f;
-  --wash-opacity: 0.10;
-  --star-opacity: 0;   /* stars are a night-only detail */
-  --bird-opacity: 0.5; /* the bird only flies by day */
+  /* glass / glow / scene tokens (day = nature) */
+  --neon-a: #2f9e5e;
+  --neon-b: #e0952f;
+  --iridescent: linear-gradient(120deg, #7cc48f, #c9d98a, #f0c27a);
+  --glass: rgb(255 253 248 / 72%);
+  --glass-border: rgb(47 158 94 / 20%);
+  --glow-s: 0 2px 8px rgb(29 107 63 / 10%);
+  --glow-m: 0 8px 24px rgb(29 107 63 / 12%);
+  --glow-l: 0 16px 48px rgb(29 107 63 / 16%);
+  --grid-line: rgb(47 158 94 / 8%);
+  --sheen: #fffdf8;
+  --scene-bg: #faf6ef;
+  --scene-line: #2f9e5e;
+  --scene-core: #e0952f;
+  --scene-particle: #5fae6e;
+  --scene-grid: #cfdcc0;
+
+  /* cursor light and trail (day = sunlight and leaves) */
+  --cursor-light: #f3c56b;
+  --cursor-strength: 0.35;
+  --cursor-blend: soft-light;
+  --trail-a: #4f9d5d;
+  --trail-b: #c9a23a;
 
   /* ── type ────────────────────────────────────────────────────────────── */
   /* Lato retained from the original site — the user found the display
      serif unprofessional for a recruiter-facing page. Lato carries both
      display and body; JetBrains Mono is metadata only (dates, section
      numbers, tech tags). Measured 88.2 KB, within the 120 KB budget. */
-  --font-display: "Lato", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-body: "Lato", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: "Lato", "Lato Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Lato", "Lato Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --step--1: clamp(0.83rem, 0.80rem + 0.14vw, 0.91rem);
   --step-0: clamp(1.00rem, 0.95rem + 0.22vw, 1.13rem);
@@ -129,13 +147,29 @@
 
   --shadow-1: 0 1px 2px rgb(0 0 0 / 40%), 0 2px 8px rgb(0 0 0 / 30%);
   --shadow-2: 0 4px 12px rgb(0 0 0 / 45%), 0 12px 32px rgb(0 0 0 / 35%);
-  --glow: 0 0 0 1px rgb(57 211 238 / 32%), 0 6px 24px rgb(57 211 238 / 22%);
+  --glow: var(--glow-m);
 
-  --sky-top: #0a1020;
-  --sky-bottom: #0d1117;
-  --wash-a: #39d3ee;
-  --wash-b: #5b6ee8;
-  --wash-opacity: 0.16;
-  --star-opacity: 0.85;
-  --bird-opacity: 0;
+  /* glass / glow / scene tokens (night = cyan and indigo) */
+  --neon-a: #39d3ee;
+  --neon-b: #5b6ee8;
+  --iridescent: linear-gradient(120deg, #39d3ee, #5b6ee8);
+  --glass: rgb(22 27 34 / 62%);
+  --glass-border: rgb(57 211 238 / 22%);
+  --glow-s: 0 0 8px rgb(57 211 238 / 45%);
+  --glow-m: 0 0 18px rgb(57 211 238 / 35%), 0 0 42px rgb(91 110 232 / 18%);
+  --glow-l: 0 0 32px rgb(57 211 238 / 40%), 0 0 90px rgb(91 110 232 / 25%);
+  --grid-line: rgb(57 211 238 / 10%);
+  --scene-bg: #0d1117;
+  --scene-line: #39d3ee;
+  --scene-core: #5b6ee8;
+  --scene-particle: #7fe4f7;
+  --scene-grid: #1f6f80;
+  /* day-only hills and sky; equal to --scene-bg so night is unchanged */
+
+  /* cursor light and trail */
+  --cursor-light: #39d3ee;
+  --cursor-strength: 0.2;
+  --cursor-blend: screen;
+  --trail-a: #39d3ee;
+  --trail-b: #7fe4f7;
 }
